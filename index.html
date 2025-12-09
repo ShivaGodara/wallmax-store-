@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WALLMAX | Premium Posters</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        wallred: '#DC2626',      
+                        walldarkred: '#991B1B',  
+                        wallyellow: '#FACC15',   
+                        wallaccent: '#FEF08A',   
+                        offwhite: '#F9FAFB',
+                        darkbg: '#121212',
+                        darkcard: '#1E1E1E'
+                    },
+                    fontFamily: {
+                        display: ['Anton', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'marquee': 'marquee 25s linear infinite',
+                        'spin-slow': 'spin 8s linear infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Cursor */
+        body {
+            cursor: none;
+        }
+        @media (max-width: 768px) {
+            body { cursor: auto; }
+            #custom-cursor { display: none; }
+        }
+        #custom-cursor {
+            pointer-events: none;
+            mix-blend-mode: difference;
+            z-index: 9999;
+        }
+
+        /* Film Grain Overlay */
+        .film-grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9000;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        .dark ::-webkit-scrollbar-track { background: #121212; }
+        ::-webkit-scrollbar-thumb { background: #DC2626; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #991B1B; }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 3D Tilt Effect on Hover */
+        .tilt-card {
+            transition: transform 0.1s ease;
+            transform-style: preserve-3d;
+        }
+        
+        .section-content { display: none; }
+        .section-content.active { display: block; }
+        .nav-link.active { color: #DC2626; font-weight: 600; }
+        
+        /* Modal Transitions */
+        .modal { transition: opacity 0.3s ease, visibility 0.3s ease; opacity: 0; visibility: hidden; }
+        .modal.open { opacity: 1; visibility: visible; }
+        .modal-content { transform: scale(0.95); transition: transform 0.3s ease; }
+        .modal.open .modal-content { transform: scale(1); }
+    </style>
+</head>
+<body class="bg-offwhite dark:bg-darkbg text-gray-900 dark:text-gray-100 font-body min-h-screen flex flex-col transition-colors duration-300 overflow-x-hidden">
+
+    <!-- Film Grain -->
+    <div class="film-grain"></div>
+
+    <!-- Custom Cursor -->
+    <div id="custom-cursor" class="fixed w-8 h-8 bg-white rounded-full transform -translate-x-1/2 -translate-y-1/2 transition-transform duration-100 ease-out"></div>
+
+    <!-- Announcement Bar -->
+    <div class="bg-wallred text-white text-xs font-bold text-center py-2 tracking-widest uppercase relative z-50">
+        Free Shipping on Orders Over ₹1,499 <i class="fas fa-bolt text-wallyellow ml-2"></i>
+    </div>
+
+    <!-- Navigation -->
+    <div class="sticky top-4 z-40 flex justify-center px-4 mb-8">
+        <nav class="bg-white/90 dark:bg-darkcard/90 backdrop-blur-md shadow-lg border border-gray-100 dark:border-gray-800 rounded-2xl px-6 py-3 flex items-center justify-between gap-6 max-w-4xl w-full transition-colors">
+            
+            <!-- Logo -->
+            <div class="text-2xl font-display text-black dark:text-white tracking-wider cursor-pointer select-none group" onclick="navigateTo('home')">
+                WALL<span class="text-wallred group-hover:text-wallyellow transition-colors">MAX</span>
+                <div class="h-1 w-full bg-wallyellow mt-[-4px]"></div>
+            </div>
+
+            <!-- Search Bar (Desktop) -->
+            <div class="hidden md:flex relative flex-grow max-w-xs mx-4">
+                <input type="text" id="global-search" placeholder="Search art..." class="w-full bg-gray-100 dark:bg-gray-800 border-none rounded-full px-4 py-1.5 text-sm focus:ring-2 focus:ring-wallred outline-none transition-all" oninput="handleSearch(this.value)">
+                <i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+            </div>
+
+            <!-- Links -->
+            <div class="hidden md:flex gap-6 text-sm uppercase tracking-wide items-center">
+                <button onclick="navigateTo('home')" class="nav-link active hover:text-wallred transition-colors">Home</button>
+                <button onclick="navigateTo('shop')" class="nav-link hover:text-wallred transition-colors">Shop</button>
+                <button onclick="navigateTo('about')" class="nav-link hover:text-wallred transition-colors">About</button>
+            </div>
+
+            <!-- Icons -->
+            <div class="flex items-center gap-4">
+                <button onclick="toggleDarkMode()" class="text-gray-600 dark:text-gray-300 hover:text-wallred transition-colors">
+                    <i class="fas fa-moon dark:hidden"></i>
+                    <i class="fas fa-sun hidden dark:inline text-wallyellow"></i>
+                </button>
+                
+                <button onclick="toggleWishlistModal()" class="text-gray-600 dark:text-gray-300 hover:text-wallred transition-colors relative">
+                    <i class="far fa-heart"></i>
+                    <span id="wishlist-badge" class="absolute -top-1 -right-1 bg-black text-white text-[9px] w-3 h-3 flex items-center justify-center rounded-full hidden"></span>
+                </button>
+
+                <!-- Cart Icon -->
+                <div class="relative cursor-pointer group" onclick="toggleCart()">
+                    <div class="bg-gray-100 dark:bg-gray-800 hover:bg-wallyellow dark:hover:bg-wallyellow transition-colors rounded-full w-9 h-9 flex items-center justify-center text-gray-800 dark:text-white dark:hover:text-black">
+                        <i class="fas fa-shopping-bag text-sm"></i>
+                    </div>
+                    <span id="cart-count" class="absolute -top-1 -right-1 bg-wallred text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-white dark:border-darkbg transform scale-0 transition-transform duration-200">0</span>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 pb-12 relative z-10">
+
+        <!-- ================= HOME SECTION ================= -->
+        <div id="home" class="section-content active fade-in">
+            
+            <!-- Hero -->
+            <div class="text-center mb-12 mt-4 relative">
+                <!-- Background Blobs -->
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-wallred/20 rounded-full blur-[100px] -z-10"></div>
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/3 -translate-y-1/3 w-[400px] h-[400px] bg-wallyellow/20 rounded-full blur-[100px] -z-10"></div>
+
+                <h1 class="text-6xl md:text-9xl font-display uppercase leading-[0.85] mb-6 tracking-tight text-gray-900 dark:text-white">
+                    Transform <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-wallred to-orange-600">Reality</span>
+                </h1>
+                <p class="text-gray-500 dark:text-gray-400 max-w-lg mx-auto mb-8 text-lg">Curated art for the bold. High-contrast prints that define your space.</p>
+                <div class="flex justify-center gap-4">
+                    <button onclick="navigateTo('shop')" class="bg-black dark:bg-white text-white dark:text-black px-8 py-3 rounded-full font-bold uppercase tracking-wider hover:scale-105 transition-transform duration-300">
+                        Shop Now
+                    </button>
+                </div>
+            </div>
+
+            <!-- Marquee Text -->
+            <div class="w-screen relative left-1/2 -translate-x-1/2 overflow-hidden bg-wallyellow py-3 mb-16 rotate-1">
+                <div class="whitespace-nowrap animate-marquee font-display text-2xl text-black uppercase tracking-widest">
+                    Free Shipping Worldwide • Premium 200GSM Paper • 100% Satisfaction Guarantee • Bold Designs • New Arrivals Weekly • Free Shipping Worldwide • Premium 200GSM Paper •
+                </div>
+            </div>
+
+            <!-- Bento Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 max-w-6xl mx-auto md:auto-rows-[200px]">
+                
+                <div class="md:col-span-6 md:row-span-2 relative group overflow-hidden rounded-3xl bento-card cursor-pointer tilt-element" onclick="filterShop('abstract')">
+                    <img src="https://images.unsplash.com/photo-1549490349-8643362247b5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Abstract">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-8">
+                        <span class="text-wallyellow font-bold text-xs tracking-wider uppercase mb-1">Best Seller</span>
+                        <h3 class="text-white font-display text-4xl">Abstract & Bold</h3>
+                    </div>
+                </div>
+
+                <div class="md:col-span-3 md:row-span-2 relative group overflow-hidden rounded-3xl bento-card cursor-pointer bg-black tilt-element" onclick="filterShop('movies')">
+                    <img src="https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity" alt="Cinema">
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
+                        <i class="fas fa-film text-3xl text-white mb-2 group-hover:text-wallred transition-colors"></i>
+                        <h3 class="text-white font-display text-3xl">Cinema</h3>
+                    </div>
+                </div>
+
+                <div class="md:col-span-3 md:row-span-1 bg-white dark:bg-darkcard border border-gray-100 dark:border-gray-800 rounded-3xl p-6 flex flex-col justify-center tilt-element">
+                    <div class="text-wallred text-3xl font-display mb-1">500+</div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Unique Designs available for immediate shipping.</div>
+                </div>
+
+                <div class="md:col-span-3 md:row-span-1 bg-wallyellow rounded-3xl p-6 flex items-center justify-between group cursor-pointer tilt-element" onclick="navigateTo('shop')">
+                    <div>
+                        <div class="font-bold text-black text-xs uppercase mb-1">Flash Sale</div>
+                        <div class="font-display text-3xl text-black">-50% OFF</div>
+                    </div>
+                    <i class="fas fa-arrow-right text-black text-xl group-hover:translate-x-2 transition-transform"></i>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= SHOP SECTION ================= -->
+        <div id="shop" class="section-content fade-in">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
+                <div>
+                    <h2 class="text-4xl font-display uppercase text-gray-900 dark:text-white">Collection</h2>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Find the perfect piece for your wall</p>
+                </div>
+                
+                <!-- Controls -->
+                <div class="flex flex-wrap gap-4 items-center w-full md:w-auto">
+                    <!-- Mobile Search -->
+                    <div class="md:hidden w-full relative">
+                         <input type="text" placeholder="Search..." class="w-full bg-gray-100 dark:bg-gray-800 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-wallred outline-none" oninput="handleSearch(this.value)">
+                    </div>
+
+                    <select id="sort-select" onchange="handleSort()" class="bg-transparent border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-700 dark:text-gray-300 focus:outline-none">
+                        <option value="default">Sort by: Featured</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="name-asc">Name: A-Z</option>
+                    </select>
+
+                    <div class="flex gap-2">
+                        <button class="filter-btn active px-4 py-2 rounded-full bg-black text-white text-xs font-bold uppercase transition-all" onclick="filterProducts('all', this)">All</button>
+                        <button class="filter-btn px-4 py-2 rounded-full border border-gray-300 dark:border-gray-700 text-gray-500 dark:text-gray-400 text-xs font-bold uppercase hover:border-wallred hover:text-wallred transition-all" onclick="filterProducts('abstract', this)">Abstract</button>
+                        <button class="filter-btn px-4 py-2 rounded-full border border-gray-300 dark:border-gray-700 text-gray-500 dark:text-gray-400 text-xs font-bold uppercase hover:border-wallred hover:text-wallred transition-all" onclick="filterProducts('movies', this)">Movies</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10">
+                <!-- Products injected via JS -->
+            </div>
+            
+            <!-- No Results Msg -->
+            <div id="no-results" class="hidden text-center py-20">
+                <div class="text-6xl mb-4">👻</div>
+                <h3 class="text-xl font-bold dark:text-white">No posters found</h3>
+                <p class="text-gray-500">Try adjusting your search or filters.</p>
+            </div>
+        </div>
+
+        <!-- ================= ABOUT SECTION ================= -->
+        <div id="about" class="section-content fade-in">
+            <!-- Asymmetric Layout -->
+            <div class="max-w-5xl mx-auto py-12">
+                <div class="flex flex-col md:flex-row gap-12 relative">
+                    
+                    <!-- Text Content -->
+                    <div class="md:w-1/2 pt-12 relative z-10">
+                        <h2 class="text-6xl font-display uppercase mb-6 text-wallred leading-none">The <br>Vision</h2>
+                        <p class="text-gray-600 dark:text-gray-300 mb-6 text-lg leading-relaxed">
+                            WALLMAX isn't just a store; it's a rebellion against blank walls. Born in a small studio in 2024, we set out to curate art that demands attention.
+                        </p>
+                        <p class="text-gray-600 dark:text-gray-300 mb-8 text-lg leading-relaxed">
+                            Our process combines digital artistry with archival-grade printing. Every pixel is deliberate, every color is calibrated for maximum impact.
+                        </p>
+                        
+                        <!-- Signature -->
+                        <div class="font-display text-2xl text-gray-400 rotate-[-5deg] inline-block border-2 border-current px-4 py-1 rounded-lg">
+                            WALLMAX ORIGINALS
+                        </div>
+                    </div>
+
+                    <!-- Image Collage -->
+                    <div class="md:w-1/2 relative h-[500px]">
+                        <div class="absolute top-0 right-0 w-3/4 h-3/4 rounded-3xl overflow-hidden shadow-2xl z-10">
+                            <img src="https://images.unsplash.com/photo-1513519245088-0e12902e5a38?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute bottom-0 left-0 w-2/3 h-2/3 bg-wallyellow rounded-3xl overflow-hidden shadow-xl z-20 flex items-center justify-center group">
+                            <div class="text-center p-6">
+                                <i class="fas fa-quote-left text-4xl mb-4 opacity-20"></i>
+                                <p class="font-display text-xl leading-tight">"Art should comfort the disturbed and disturb the comfortable."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instagram Feed Mockup -->
+                <div class="mt-24">
+                    <div class="flex items-center justify-between mb-8">
+                        <h3 class="text-2xl font-display uppercase dark:text-white">Seen on Walls</h3>
+                        <a href="#" class="text-sm font-bold text-wallred hover:underline">@WALLMAX_OFFICIAL</a>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="aspect-square bg-gray-200 dark:bg-gray-800 rounded-xl overflow-hidden hover:opacity-80 transition-opacity cursor-pointer">
+                            <img src="https://images.unsplash.com/photo-1517816428103-7dc308d3435c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover">
+                        </div>
+                        <div class="aspect-square bg-gray-200 dark:bg-gray-800 rounded-xl overflow-hidden hover:opacity-80 transition-opacity cursor-pointer">
+                            <img src="https://images.unsplash.com/photo-1505691938895-1758d7feb511?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover">
+                        </div>
+                        <div class="aspect-square bg-gray-200 dark:bg-gray-800 rounded-xl overflow-hidden hover:opacity-80 transition-opacity cursor-pointer">
+                            <img src="https://images.unsplash.com/photo-1501183638710-841dd1904471?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover">
+                        </div>
+                        <div class="aspect-square bg-wallyellow rounded-xl flex items-center justify-center cursor-pointer hover:bg-wallred transition-colors group">
+                            <span class="font-display text-xl group-hover:text-white">Upload Yours <br>#WALLMAX</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black dark:bg-darkcard text-white pt-20 pb-6 overflow-hidden mt-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-12 mb-16">
+                <div class="col-span-1 md:col-span-2">
+                    <h4 class="font-bold mb-4 uppercase text-wallyellow">Newsletter</h4>
+                    <p class="text-gray-400 mb-4 max-w-sm">Subscribe to get special offers, free giveaways, and once-in-a-lifetime deals.</p>
+                    <div class="flex gap-2 max-w-sm">
+                        <input type="email" placeholder="Email address" class="bg-gray-800 border-none rounded-lg px-4 py-3 flex-grow focus:ring-1 focus:ring-wallyellow outline-none">
+                        <button class="bg-wallyellow text-black font-bold px-6 py-3 rounded-lg hover:bg-white transition-colors">JOIN</button>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 uppercase text-wallyellow">Help</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-white">Shipping & Returns</a></li>
+                        <li><a href="#" class="hover:text-white">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 uppercase text-wallyellow">Social</h4>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-wallred transition-colors"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-wallred transition-colors"><i class="fab fa-tiktok"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-wallred transition-colors"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Oversized Footer Text -->
+            <div class="border-t border-gray-800 pt-8 text-center md:text-left">
+                <h1 class="font-display text-[15vw] leading-none text-gray-800 select-none pointer-events-none text-center">WALLMAX</h1>
+                <div class="flex justify-between items-center text-xs text-gray-500 mt-4 px-2">
+                    <span>© 2025 WALLMAX INC.</span>
+                    <span>DESIGNED IN INDIA</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODALS & OVERLAYS -->
+
+    <!-- Quick View Modal -->
+    <div id="quick-view-modal" class="modal fixed inset-0 z-[100] flex items-center justify-center px-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeQuickView()"></div>
+        <div class="modal-content bg-white dark:bg-darkcard w-full max-w-4xl rounded-3xl overflow-hidden relative shadow-2xl flex flex-col md:flex-row max-h-[90vh] md:max-h-[600px]">
+            <button onclick="closeQuickView()" class="absolute top-4 right-4 z-10 w-8 h-8 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center hover:bg-wallred hover:text-white transition-colors">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <!-- Image Side -->
+            <div class="md:w-1/2 bg-gray-100 dark:bg-black relative">
+                <img id="qv-image" src="" class="w-full h-full object-cover">
+                <div class="absolute bottom-4 left-4">
+                    <span id="qv-category" class="bg-black/50 backdrop-blur text-white px-3 py-1 rounded-full text-xs uppercase font-bold">Abstract</span>
+                </div>
+            </div>
+
+            <!-- Details Side -->
+            <div class="md:w-1/2 p-8 flex flex-col overflow-y-auto">
+                <h2 id="qv-title" class="font-display text-4xl mb-2 dark:text-white">Title</h2>
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="flex text-wallyellow text-xs">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <span class="text-xs text-gray-500">(42 Reviews)</span>
+                </div>
+                <div id="qv-price" class="text-2xl font-bold text-wallred mb-6">₹799</div>
+                
+                <p class="text-gray-600 dark:text-gray-400 text-sm mb-6 leading-relaxed">
+                    Printed on premium 200gsm museum-grade paper with archival inks. This piece brings depth and character to any modern living space.
+                </p>
+
+                <!-- Options -->
+                <div class="space-y-4 mb-8">
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-2 dark:text-gray-300">Size</label>
+                        <select id="qv-size" class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2 text-sm dark:text-white outline-none focus:border-wallred" onchange="updateQVPrice()">
+                            <option value="A4" data-price="0">A4 (21 x 30 cm)</option>
+                            <option value="A3" data-price="400">A3 (30 x 42 cm) +₹400</option>
+                            <option value="A2" data-price="900">A2 (42 x 59 cm) +₹900</option>
+                            <option value="50x70" data-price="1200">50 x 70 cm +₹1200</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-2 dark:text-gray-300">Frame</label>
+                        <select id="qv-frame" class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2 text-sm dark:text-white outline-none focus:border-wallred" onchange="updateQVPrice()">
+                            <option value="none" data-price="0">No Frame (Print Only)</option>
+                            <option value="black" data-price="800">Black Wood Frame +₹800</option>
+                            <option value="white" data-price="800">White Wood Frame +₹800</option>
+                            <option value="oak" data-price="1000">Oak Wood Frame +₹1000</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-auto flex gap-3">
+                    <button id="qv-add-btn" class="flex-grow bg-wallred text-white py-3 rounded-xl font-bold uppercase tracking-wider hover:bg-black transition-colors shadow-lg shadow-red-500/30">
+                        Add to Cart
+                    </button>
+                    <button onclick="toggleWishlistFromQV()" id="qv-wishlist-btn" class="w-12 bg-gray-100 dark:bg-gray-800 text-gray-500 rounded-xl flex items-center justify-center text-xl hover:text-wallred transition-colors">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wishlist Sidebar -->
+    <div id="wishlist-overlay" class="fixed inset-0 bg-black/50 z-[60] hidden transition-opacity opacity-0" onclick="toggleWishlistModal()"></div>
+    <div id="wishlist-sidebar" class="fixed top-0 right-0 h-full w-full max-w-sm bg-white dark:bg-darkcard z-[70] shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l border-gray-100 dark:border-gray-800">
+        <div class="p-6 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center">
+            <h2 class="font-display text-2xl dark:text-white">Your Favorites</h2>
+            <button onclick="toggleWishlistModal()" class="text-gray-500 hover:text-wallred text-xl"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="wishlist-items" class="flex-grow overflow-y-auto p-6 space-y-4">
+            <!-- Items injected here -->
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black/50 z-[60] hidden transition-opacity opacity-0" onclick="toggleCart()"></div>
+    <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-full max-w-md bg-white dark:bg-darkcard z-[70] shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l border-gray-100 dark:border-gray-800">
+        <div class="p-6 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center bg-gray-50 dark:bg-darkcard">
+            <h2 class="font-display text-2xl dark:text-white">Shopping Cart</h2>
+            <button onclick="toggleCart()" class="text-gray-500 hover:text-wallred text-xl"><i class="fas fa-times"></i></button>
+        </div>
+        
+        <div id="cart-items" class="flex-grow overflow-y-auto p-6 space-y-6 dark:text-gray-300">
+            <!-- Cart items injected here -->
+        </div>
+
+        <div class="p-6 border-t border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-darkcard">
+            <!-- Promo Code -->
+            <div class="flex gap-2 mb-4">
+                <input type="text" id="promo-input" placeholder="Promo Code" class="flex-grow border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-transparent outline-none focus:border-wallred dark:text-white">
+                <button onclick="applyPromo()" class="bg-black dark:bg-gray-700 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase hover:bg-gray-800">Apply</button>
+            </div>
+
+            <div class="space-y-2 mb-4 text-sm">
+                <div class="flex justify-between text-gray-500">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">₹0.00</span>
+                </div>
+                <div class="flex justify-between text-wallred font-bold hidden" id="discount-row">
+                    <span>Discount</span>
+                    <span id="cart-discount">-₹0.00</span>
+                </div>
+                <div class="flex justify-between text-xl font-bold dark:text-white">
+                    <span>Total</span>
+                    <span id="cart-total">₹0.00</span>
+                </div>
+            </div>
+            <button onclick="alert('Proceeding to Checkout Mockup...')" class="w-full bg-wallred text-white py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-black transition-colors shadow-lg shadow-red-500/20">
+                Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-black dark:bg-white text-white dark:text-black px-6 py-3 rounded-full shadow-2xl z-[90] transition-all duration-300 translate-y-24 opacity-0 flex items-center gap-3 min-w-[200px] justify-center">
+        <i class="fas fa-check-circle text-wallyellow dark:text-wallred"></i>
+        <span id="toast-message" class="font-bold text-sm">Notification</span>
+    </div>
+
+    <script>
+        // --- DATA & STATE ---
+        const products = [
+            { id: 1, title: "Geometric Red", basePrice: 799, category: "abstract", image: "https://images.unsplash.com/photo-1547891654-e66ed7ebb968?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80", rating: 4.5 },
+            { id: 2, title: "Tokyo Nights", basePrice: 999, category: "movies", image: "https://images.unsplash.com/photo-1506765515384-028b60a970df?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80", rating: 5.0 },
+            { id: 3, title: "Retro Camera", basePrice: 699, category: "retro", image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80", rating: 4.2 },
+            { id: 4, title: "Bauhaus 1923", basePrice: 1299, category: "abstract", image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80", rating: 4.8 },
+            { id: 5, title: "Cyberpunk City", basePrice: 1499, category: "movies", image: "https://images.unsplash.com/photo-1532452119098-a3650b3c46d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80", rating: 4.9 },
+            { id: 6, title: "Sunflowers", basePrice: 899, category: "photography", image: "https://images.unsplash.com/photo-1470509037663-253afd7f0f51?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80", rating: 4.6 },
+            { id: 7, title: "Minimal Line", basePrice: 599, category: "abstract", image: "https://images.unsplash.com/photo-1494959764136-6be9eb3c261e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80", rating: 4.3 },
+            { id: 8, title: "Vinyl Records", basePrice: 849, category: "retro", image: "https://images.unsplash.com/photo-1539375665275-f9de415ef9ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80", rating: 4.7 },
+        ];
+
+        let state = {
+            cart: [],
+            wishlist: [],
+            filter: 'all',
+            search: '',
+            sort: 'default',
+            discount: 0,
+            activeQV: null
+        };
+
+        // --- INITIALIZATION ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderProducts();
+            updateCartUI();
+            updateWishlistBadge();
+            
+            // Mouse Movement for Cursor & Tilt
+            document.addEventListener('mousemove', handleMouseMove);
+            
+            // Check System Dark Mode
+            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        });
+
+        // --- LOCAL STORAGE ---
+        function loadState() {
+            const saved = localStorage.getItem('wallmax_state');
+            if(saved) {
+                const parsed = JSON.parse(saved);
+                state.cart = parsed.cart || [];
+                state.wishlist = parsed.wishlist || [];
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('wallmax_state', JSON.stringify({
+                cart: state.cart,
+                wishlist: state.wishlist
+            }));
+        }
+
+        // --- INTERACTION ---
+        function handleMouseMove(e) {
+            // Custom Cursor
+            const cursor = document.getElementById('custom-cursor');
+            if(window.innerWidth > 768) {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+                
+                // Cursor Hover Effect
+                const hoverable = e.target.closest('a, button, .cursor-pointer, input, select');
+                if(hoverable) {
+                    cursor.style.transform = 'translate(-50%, -50%) scale(2.5)';
+                    cursor.style.mixBlendMode = 'difference';
+                } else {
+                    cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+                }
+            }
+
+            // 3D Tilt Effect
+            document.querySelectorAll('.tilt-element').forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                if (x > 0 && x < rect.width && y > 0 && y < rect.height) {
+                    const xRot = ((y - rect.height / 2) / rect.height) * 10; // Max rotation deg
+                    const yRot = ((x - rect.width / 2) / rect.width) * -10;
+                    card.style.transform = `perspective(1000px) rotateX(${xRot}deg) rotateY(${yRot}deg) scale(1.02)`;
+                } else {
+                    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+                }
+            });
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            if (document.documentElement.classList.contains('dark')) {
+                localStorage.setItem('theme', 'dark');
+            } else {
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        function navigateTo(sectionId) {
+            document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                btn.classList.remove('active', 'text-wallred');
+                if(btn.getAttribute('onclick').includes(sectionId)) btn.classList.add('active');
+            });
+        }
+
+        // --- SHOP LOGIC ---
+        function handleSearch(val) {
+            state.search = val.toLowerCase();
+            renderProducts();
+        }
+
+        function handleSort() {
+            state.sort = document.getElementById('sort-select').value;
+            renderProducts();
+        }
+
+        function filterProducts(category, btnElement) {
+            state.filter = category;
+            
+            if(btnElement) {
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active', 'bg-black', 'text-white');
+                    btn.classList.add('border', 'text-gray-500');
+                });
+                btnElement.classList.remove('border', 'text-gray-500');
+                btnElement.classList.add('active', 'bg-black', 'text-white');
+            }
+            
+            renderProducts();
+        }
+
+        function filterShop(category) {
+            navigateTo('shop');
+            setTimeout(() => {
+                state.filter = category;
+                // Update UI button visuals manually since we don't have the element reference
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    if (btn.textContent.toLowerCase().includes(category)) {
+                        btn.click();
+                    }
+                });
+            }, 100);
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            
+            // Filter
+            let filtered = products.filter(p => {
+                const matchCat = state.filter === 'all' || p.category === state.filter;
+                const matchSearch = p.title.toLowerCase().includes(state.search);
+                return matchCat && matchSearch;
+            });
+
+            // Sort
+            if(state.sort === 'price-asc') filtered.sort((a,b) => a.basePrice - b.basePrice);
+            if(state.sort === 'price-desc') filtered.sort((a,b) => b.basePrice - a.basePrice);
+            if(state.sort === 'name-asc') filtered.sort((a,b) => a.title.localeCompare(b.title));
+
+            if(filtered.length === 0) {
+                document.getElementById('no-results').classList.remove('hidden');
+                return;
+            } else {
+                document.getElementById('no-results').classList.add('hidden');
+            }
+
+            filtered.forEach(p => {
+                const isWishlisted = state.wishlist.includes(p.id);
+                const card = document.createElement('div');
+                card.className = 'group fade-in';
+                card.innerHTML = `
+                    <div class="relative overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800 mb-4 aspect-[3/4] cursor-pointer" onclick="openQuickView(${p.id})">
+                        <img src="${p.image}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        
+                        <!-- Wishlist Btn -->
+                        <button onclick="event.stopPropagation(); toggleWishlist(${p.id})" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 dark:bg-black/50 backdrop-blur flex items-center justify-center hover:bg-wallred hover:text-white transition-colors z-10">
+                            <i class="${isWishlisted ? 'fas text-wallred' : 'far'} fa-heart"></i>
+                        </button>
+
+                        <!-- Quick View Overlay -->
+                        <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <span class="bg-white text-black font-bold px-6 py-2 rounded-full transform translate-y-4 group-hover:translate-y-0 transition-transform">Quick View</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <h3 class="font-bold text-lg leading-tight group-hover:text-wallred transition-colors dark:text-gray-100">${p.title}</h3>
+                            <span class="font-bold text-gray-500 dark:text-gray-400">₹${p.basePrice}</span>
+                        </div>
+                        <div class="flex justify-between items-center mt-1">
+                            <p class="text-xs text-gray-400 capitalize">${p.category}</p>
+                            <div class="text-xs text-wallyellow"><i class="fas fa-star"></i> ${p.rating}</div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- QUICK VIEW ---
+        function openQuickView(id) {
+            const p = products.find(prod => prod.id === id);
+            state.activeQV = p;
+            
+            document.getElementById('qv-image').src = p.image;
+            document.getElementById('qv-title').innerText = p.title;
+            document.getElementById('qv-category').innerText = p.category;
+            
+            // Reset selects
+            document.getElementById('qv-size').value = "A4";
+            document.getElementById('qv-frame').value = "none";
+            
+            // Update Wishlist Icon
+            const wBtn = document.getElementById('qv-wishlist-btn');
+            wBtn.innerHTML = state.wishlist.includes(id) ? '<i class="fas fa-heart text-wallred"></i>' : '<i class="far fa-heart"></i>';
+
+            updateQVPrice();
+            
+            const modal = document.getElementById('quick-view-modal');
+            modal.classList.add('open');
+
+            // Setup Add Button
+            document.getElementById('qv-add-btn').onclick = () => {
+                const sizeSelect = document.getElementById('qv-size');
+                const frameSelect = document.getElementById('qv-frame');
+                
+                addToCart({
+                    id: p.id,
+                    title: p.title,
+                    image: p.image,
+                    basePrice: p.basePrice,
+                    size: sizeSelect.value,
+                    frame: frameSelect.value,
+                    price: getCurrentQVPrice()
+                });
+                closeQuickView();
+            };
+        }
+
+        function closeQuickView() {
+            document.getElementById('quick-view-modal').classList.remove('open');
+        }
+
+        function updateQVPrice() {
+            const price = getCurrentQVPrice();
+            document.getElementById('qv-price').innerText = '₹' + price;
+        }
+
+        function getCurrentQVPrice() {
+            const sizePrice = parseInt(document.getElementById('qv-size').selectedOptions[0].dataset.price);
+            const framePrice = parseInt(document.getElementById('qv-frame').selectedOptions[0].dataset.price);
+            return state.activeQV.basePrice + sizePrice + framePrice;
+        }
+
+        // --- CART ---
+        function addToCart(item) {
+            // Create unique ID based on options
+            const sku = `${item.id}-${item.size}-${item.frame}`;
+            const existing = state.cart.find(i => i.sku === sku);
+
+            if(existing) {
+                existing.quantity++;
+            } else {
+                state.cart.push({ ...item, sku, quantity: 1 });
+            }
+
+            updateCartUI();
+            saveState();
+            showToast(`Added ${item.title} to Cart`);
+        }
+
+        function updateCartItem(sku, change) {
+            const item = state.cart.find(i => i.sku === sku);
+            if(!item) return;
+
+            item.quantity += change;
+            if(item.quantity <= 0) {
+                state.cart = state.cart.filter(i => i.sku !== sku);
+            }
+            
+            updateCartUI();
+            saveState();
+        }
+
+        function updateCartUI() {
+            const list = document.getElementById('cart-items');
+            const count = document.getElementById('cart-count');
+            
+            const totalQty = state.cart.reduce((s, i) => s + i.quantity, 0);
+            count.innerText = totalQty;
+            count.classList.toggle('scale-0', totalQty === 0);
+
+            list.innerHTML = '';
+            
+            if(state.cart.length === 0) {
+                list.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-48 text-gray-400">
+                        <i class="fas fa-shopping-basket text-4xl mb-4 opacity-20"></i>
+                        <p>Cart is empty</p>
+                    </div>`;
+            }
+
+            let subtotal = 0;
+
+            state.cart.forEach(item => {
+                subtotal += item.price * item.quantity;
+                const el = document.createElement('div');
+                el.className = 'flex gap-4 items-center bg-white dark:bg-gray-800 p-3 rounded-xl border border-gray-100 dark:border-gray-700';
+                el.innerHTML = `
+                    <div class="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+                        <img src="${item.image}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-grow min-w-0">
+                        <h4 class="font-bold text-sm truncate dark:text-white">${item.title}</h4>
+                        <div class="text-xs text-gray-500 mb-1">${item.size} • ${item.frame === 'none' ? 'Print' : 'Framed'}</div>
+                        <div class="text-sm font-bold text-wallred">₹${item.price}</div>
+                    </div>
+                    <div class="flex flex-col items-center gap-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+                        <button onclick="updateCartItem('${item.sku}', 1)" class="text-xs w-6 h-6 hover:bg-white dark:hover:bg-gray-600 rounded flex items-center justify-center"><i class="fas fa-plus"></i></button>
+                        <span class="text-xs font-bold">${item.quantity}</span>
+                        <button onclick="updateCartItem('${item.sku}', -1)" class="text-xs w-6 h-6 hover:bg-white dark:hover:bg-gray-600 rounded flex items-center justify-center"><i class="fas fa-minus"></i></button>
+                    </div>
+                `;
+                list.appendChild(el);
+            });
+
+            // Totals
+            const discountAmt = Math.round(subtotal * state.discount);
+            const total = subtotal - discountAmt;
+
+            document.getElementById('cart-subtotal').innerText = '₹' + subtotal;
+            document.getElementById('cart-discount').innerText = '-₹' + discountAmt;
+            document.getElementById('cart-total').innerText = '₹' + total;
+            
+            if(state.discount > 0) {
+                document.getElementById('discount-row').classList.remove('hidden');
+            }
+        }
+
+        function toggleCart() {
+            const overlay = document.getElementById('cart-overlay');
+            const sidebar = document.getElementById('cart-sidebar');
+            const isOpen = !overlay.classList.contains('hidden');
+
+            if(isOpen) {
+                overlay.classList.add('opacity-0');
+                sidebar.classList.add('translate-x-full');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            } else {
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+                sidebar.classList.remove('translate-x-full');
+            }
+        }
+
+        function applyPromo() {
+            const code = document.getElementById('promo-input').value.toUpperCase();
+            if(code === 'WALLMAX10') {
+                state.discount = 0.10;
+                showToast('10% Discount Applied!');
+                updateCartUI();
+            } else {
+                showToast('Invalid Code');
+            }
+        }
+
+        // --- WISHLIST ---
+        function toggleWishlist(id) {
+            const index = state.wishlist.indexOf(id);
+            if(index === -1) {
+                state.wishlist.push(id);
+                showToast('Added to Wishlist');
+            } else {
+                state.wishlist.splice(index, 1);
+                showToast('Removed from Wishlist');
+            }
+            saveState();
+            renderProducts(); // Refresh heart icons
+            updateWishlistBadge();
+            renderWishlistItems();
+        }
+
+        function toggleWishlistFromQV() {
+            if(state.activeQV) {
+                toggleWishlist(state.activeQV.id);
+                // Update icon in QV immediately
+                const wBtn = document.getElementById('qv-wishlist-btn');
+                wBtn.innerHTML = state.wishlist.includes(state.activeQV.id) ? '<i class="fas fa-heart text-wallred"></i>' : '<i class="far fa-heart"></i>';
+            }
+        }
+
+        function updateWishlistBadge() {
+            const badge = document.getElementById('wishlist-badge');
+            const count = state.wishlist.length;
+            badge.innerText = count;
+            if(count > 0) badge.classList.remove('hidden');
+            else badge.classList.add('hidden');
+        }
+
+        function renderWishlistItems() {
+            const list = document.getElementById('wishlist-items');
+            list.innerHTML = '';
+
+            if(state.wishlist.length === 0) {
+                list.innerHTML = `<p class="text-center text-gray-400 mt-10">No favorites yet.</p>`;
+                return;
+            }
+
+            state.wishlist.forEach(id => {
+                const p = products.find(prod => prod.id === id);
+                if(p) {
+                    const el = document.createElement('div');
+                    el.className = 'flex gap-4 items-center mb-4';
+                    el.innerHTML = `
+                        <div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 cursor-pointer" onclick="toggleWishlistModal(); openQuickView(${p.id})">
+                            <img src="${p.image}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-grow">
+                            <h4 class="font-bold text-sm dark:text-white cursor-pointer" onclick="toggleWishlistModal(); openQuickView(${p.id})">${p.title}</h4>
+                            <div class="text-wallred text-xs font-bold">₹${p.basePrice}</div>
+                        </div>
+                        <button onclick="toggleWishlist(${p.id})" class="text-gray-400 hover:text-red-500"><i class="fas fa-trash"></i></button>
+                    `;
+                    list.appendChild(el);
+                }
+            });
+        }
+
+        function toggleWishlistModal() {
+            renderWishlistItems();
+            const overlay = document.getElementById('wishlist-overlay');
+            const sidebar = document.getElementById('wishlist-sidebar');
+            const isOpen = !overlay.classList.contains('hidden');
+
+            if(isOpen) {
+                overlay.classList.add('opacity-0');
+                sidebar.classList.add('translate-x-full');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            } else {
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+                sidebar.classList.remove('translate-x-full');
+            }
+        }
+
+        // --- UTILS ---
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3000);
+        }
+
+    </script>
+</body>
+</html>
